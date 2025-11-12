@@ -1,0 +1,85 @@
+# ==========================================
+# CONFIG.YAML - Configuration Projet
+# ==========================================
+
+# Chemins des données
+paths:
+  raw_data: "C:/detect_fraude/data/raw/transactions.csv"
+  processed_data: "C:/detect_fraude/data/processed/transactions_clean.parquet"
+  model_path: "C:/detect_fraude/data/models"
+  database: "C:/detect_fraude/data/fraud_detection.db"
+
+# Configuration Kafka
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topics:
+    transactions: "transactions"
+    frauds: "fraudulent-transactions"
+  producer:
+    batch_size: 16384
+    linger_ms: 10
+  consumer:
+    group_id: "fraud-detection-group"
+    auto_offset_reset: "earliest"
+
+# Configuration Spark
+spark:
+  app_name: "FraudDetectionSystem"
+  master: "local[*]"  # Utilise tous les cores disponibles
+  streaming:
+    batch_interval: 2  # secondes
+  config:
+    spark.sql.shuffle.partitions: 4
+    spark.default.parallelism: 4
+    spark.executor.memory: "2g"
+    spark.driver.memory: "2g"
+    spark.hadoop.fs.file.impl.disable.cache: "true"
+
+# Configuration du modèle ML
+model:
+  algorithm: "RandomForest"  # Options: RandomForest, LogisticRegression, GBT
+  params:
+    numTrees: 100
+    maxDepth: 10
+    minInstancesPerNode: 1
+  threshold: 0.7  # Seuil de probabilité pour fraude
+  
+# Feature Engineering
+features:
+  # Features temporelles
+  temporal:
+    - hour
+    - day
+    - is_night
+  
+  # Features de vélocité
+  velocity:
+    window_hours: 24
+    
+  # Features de balance
+  balance:
+    check_errors: true
+    
+# Préparation des données
+preprocessing:
+  test_size: 0.3
+  random_state: 42
+  balance_classes: true
+  sampling_ratio: 0.1  # Pour accélérer le training (10% des données)
+
+# Dashboard
+dashboard:
+  refresh_interval: 3  # secondes
+  max_transactions_display: 100
+  alert_threshold: 0.7
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
+  file: "logs/fraud_detection.log"
+
+# Simulation
+simulation:
+  transactions_per_second: 5
+  duration_minutes: 60  # Durée de la simulation
